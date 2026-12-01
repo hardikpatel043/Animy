@@ -204,7 +204,7 @@ def f04(t, d):
     if t > hit:
         k = t - hit
         items.append(jatayu(0.0, "shock", 1000 + 80 * k, 900 + 900 * k * k, 0.5, rot=200 * k, z=1))
-        items.append(S(fx.feathers(41, min(1, k * 1.4), 9, 360), 980, 900, 1.0, z=3))
+        items.append(S(fx.feathers(41, min(1, k * 1.4), 9, 360), 860, 1000, 1.0, z=3))
     else:
         items.append(jatayu(1.0, "shout", 1020, 880, 0.55, rot=-10, z=1))
     return Scene("sky", cam, items, defocus=3.0, flash=max(0, 1 - (t - hit) * 8) if t > hit else 0)
@@ -248,9 +248,9 @@ def f07(t, d):
         Actor(RA, {"var": {"body": "stride" if t > turn else None, "head": step(t, [(0, "calm"), (0.4, "shock"), (turn, "resolve")]),
                            "arm_r": 40}, "rot": {"arm_r": keys(t, [(0, -8), (turn, -50)])}},
               rx, 1880 - (abs(math.sin(t * 9)) * 18 if t > turn else 0), 0.46, flip=t > turn, z=1),
-        deer(leap, dxp, 2200 - 90 * leap, 0.95, z=2, rot=-8 * leap),
+        deer(leap, dxp, 2330 - 90 * leap, 1.0, z=2, rot=-8 * leap),
     ]
-    cam = Cam(lerp(600, 860, ease(u)), 1700, 1.15)
+    cam = Cam(lerp(600, 860, ease(u)), 1800, 1.12)
     return Scene("hermitage", cam, items)
 
 
@@ -358,7 +358,7 @@ def f15(t, d):
     cam = Cam(lerp(560, 880, u), lerp(1450, 1250, u), 1.1)
     items = [Actor(HA, {"var": {"body": "leap", "head": step(t, [(0, "joy"), (0.8, "smug")]), "arm_r": 0, "arm_l": 0},
                         "rot": {"arm_r": -160, "arm_l": 30, "tail": -40, "mace": 120}},
-                   x, y, 0.58, rot=lerp(-30, 25, u), z=2),
+                   x, y, 0.72, rot=lerp(-30, 25, u), z=2),
              S(fx.speedlines(151, math.radians(160), 8, 400), x - 300, y + 120, 1.0, z=1, alpha=0.8)]
     return Scene("shore", cam, items)
 
@@ -415,9 +415,9 @@ def f19(t, d):
     y = 1250 - 220 * abs(math.sin(u * math.pi * 2))
     cam = Cam(lerp(560, 880, u), 1400, 1.0, shake=(5 * math.sin(t * 40), 3 * math.cos(t * 33)))
     items = [Actor(HA, {"var": {"body": "leap", "head": step(t, [(0, "joy"), (0.7, "smug"), (1.4, "joy")])},
-                        "rot": {"arm_r": -150, "arm_l": 40, "tail": -30}, "hide": ("mace",)}, x, y, 0.36, rot=-15, z=3)]
+                        "rot": {"arm_r": -150, "arm_l": 40, "tail": -30}, "hide": ("mace",)}, x, y + 150, 0.55, rot=-15, z=3)]
     for i in range(4):
-        items.append(S(fx.flame(190 + i, t * 2 + i * 0.3, 70 - i * 10), x - 120 - i * 90, y - 40 + i * 30, 1.0, z=2.9))
+        items.append(S(fx.flame(190 + i, t * 2 + i * 0.3, 80 - i * 10), x - 170 - i * 100, y + 150 + i * 30, 1.0, z=2.9))
     for i in range(5):
         items.append(S(fx.smoke(195 + i, t * 0.5 + i * 0.2, 160), 200 + i * 260, 1500, 1.0, depth=0.8, z=0))
     items.append(demon(0, "fear", 400 + 120 * t, 2250, 0.45, z=4, flip=True))

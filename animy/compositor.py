@@ -173,7 +173,7 @@ def cam_matrix(cam, depth):
     return (mat(W / 2 + sx, H / 2 + sy) @ mat(0, 0, math.radians(cam.rot), z) @ mat(-cx, -cy)), z
 
 
-def _affine_draw(canvas, src, A, alpha=1.0):
+def _affine_draw(canvas, src, A, alpha=1.0, resample=Image.BICUBIC):
     """Draw src (RGBA) onto canvas through 3x3 matrix A (src px -> canvas px)."""
     w, h = src.size
     corners = np.array([[0, 0, 1], [w, 0, 1], [0, h, 1], [w, h, 1]], float).T
@@ -186,7 +186,7 @@ def _affine_draw(canvas, src, A, alpha=1.0):
         return
     T = np.linalg.inv(A) @ mat(X0, Y0)
     coeffs = (T[0, 0], T[0, 1], T[0, 2], T[1, 0], T[1, 1], T[1, 2])
-    patch = src.transform((X1 - X0, Y1 - Y0), Image.AFFINE, coeffs, resample=Image.BICUBIC)
+    patch = src.transform((X1 - X0, Y1 - Y0), Image.AFFINE, coeffs, resample=resample)
     if alpha < 1.0:
         a = patch.getchannel("A").point(lambda v: int(v * alpha))
         patch.putalpha(a)
@@ -215,7 +215,7 @@ def render(scene: Scene):
     for layer in ("sky", "back", "mid"):
         im = set_layer(scene.set, layer, scene.set_kw)
         M, _ = cam_matrix(scene.cam, DEPTH[layer])
-        _affine_draw(canvas, im, M @ mat(0, 0, 0, 1 / SET_RES))
+        _affine_draw(canvas, im, M @ mat(0, 0, 0, 1 / SET_RES), resample=Image.BILINEAR)
     # items that sit in the set (depth<1) drawn before defocus
     items = sorted(scene.items, key=lambda it: it.z)
     back_items = [it for it in items if it.depth < 0.95]
@@ -241,7 +241,7 @@ def render(scene: Scene):
     # ---- foreground set layer
     im = set_layer(scene.set, "fore", scene.set_kw)
     M, _ = cam_matrix(scene.cam, DEPTH["fore"])
-    _affine_draw(canvas, im, M @ mat(0, 0, 0, 1 / SET_RES))
+    _affine_draw(canvas, im, M @ mat(0, 0, 0, 1 / SET_RES), resample=Image.BILINEAR)
     out = canvas.convert("RGB")
     if scene.whip > 0.01:
         out = whip_blur(out, scene.whip, scene.whip_dir)
