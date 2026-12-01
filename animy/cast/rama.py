@@ -86,7 +86,16 @@ def draw_body(pen, var):
     sd = 4000
     o = []
     # legs
+    stride = var == "stride"
     for side in (-1, 1):
+        if stride:
+            cl = [(side * 40, 100), (side * 80, 220), (side * 130, 330)] if side > 0 else [(-40, 100), (-30, 230), (-90, 320)]
+            lo, C, N, W = limb_outline(cl, [66, 58, 52, 36, 38])
+            o.append(pen.shape(lo, SK["base"] if side < 0 else SK["dark"], 4.0, sd + side))
+            fx_, fy_ = cl[-1]
+            foot = [(fx_ - 30, fy_ - 10), (fx_ + 30 * side + 10, fy_ - 12), (fx_ + 50 * side, fy_ + 6), (fx_ - 30, fy_ + 14)]
+            o.append(pen.shape(foot, SK["base"] if side < 0 else SK["dark"], 4.0, sd + 7 + side))
+            continue
         lo, C, N, W = limb_outline([(side * 44, 100), (side * 52, 200), (side * 46, 340)], [66, 58, 52, 36, 38])
         o.append(pen.fill(lo, SK["base"], sd + side))
         if side == 1:

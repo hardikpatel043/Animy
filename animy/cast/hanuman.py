@@ -76,7 +76,15 @@ def draw_body(pen, var):
     sd = 6000
     o = []
     # legs (fur) and monkey feet
+    leap = var == "leap"
     for side in (-1, 1):
+        if leap:
+            cl = [(side * 50, 60), (side * 60 + 90 * (side > 0), 160 - 60 * (side < 0)), (side * 40 + 200 * (side > 0) - 40, 230 - 140 * (side < 0))]
+            lo, C, N, W = limb_outline(cl, [84, 76, 60, 44, 44])
+            o.append(pen.shape(lo, FUR["base"] if side < 0 else FUR["dark"], 4.2, sd + side))
+            fx_, fy_ = cl[-1]
+            o.append(pen.shape(blob(fx_ + 10, fy_ + 20, 40, 20, sd + 7 + side, 0.1, 9), SK["base"], 4.0, sd + 7 + side))
+            continue
         lo, C, N, W = limb_outline([(side * 50, 60), (side * 66, 190), (side * 54, 320)], [84, 76, 60, 44, 44])
         o.append(pen.fill(lo, FUR["base"], sd + side))
         if side == 1:

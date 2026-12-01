@@ -96,19 +96,43 @@ def draw_head(pen, var):
 
 
 def draw_side_heads(pen, var):
-    """var: an expression name (all heads), or 'mix' for ten opinions."""
+    """var: an expression name for all heads, 'mix' for ten opinions; optional
+    '|m<i>' removes head i, '|g<x>' regrows it at scale x (0..1)."""
+    var = var or "mix"
+    bits = var.split("|")
+    base = bits[0]
+    missing, grow = None, None
+    for b in bits[1:]:
+        if b.startswith("m"):
+            missing = int(b[1:])
+        if b.startswith("g"):
+            grow = float(b[1:])
     o = []
     order = [0, 7, 1, 6, 2, 5, 3, 4, 8]
     for i in order:
         x, y = SIDE_POS[i]
-        name = MIX[i] if var in (None, "mix") else var
-        if var == "shock" and i % 3 == 1:
+        name = MIX[i] if base == "mix" else base
+        if base == "shock" and i % 3 == 1:
             name = "fear"
         sc = 0.66
-        p = Pen(pen.s * sc, pen.ox + x * pen.s, pen.oy + (y - 20) * pen.s)
+        if i == missing:
+            if grow is None or grow <= 0.02:
+                # a smoking stump of a neck
+                o.append(pen.shape([(x - 22, y + 74), (x + 22, y + 74), (x + 18, y + 40), (x - 18, y + 40)], SKIN["dark"], 3.2, 3500 + i))
+                continue
+            sc *= grow
+        p = Pen(pen.s * sc, pen.ox + x * pen.s, pen.oy + (y - 20 + (1 - sc / 0.66) * 60) * pen.s)
         p.ws = pen.ws * 0.92
         o.append(SIDE_HEADS[i].draw(p, expr(name, gaze=((2.5 if x < 0 else -2.5), 0) if name in ("neutral", "anger") else expr(name)["gaze"])))
     return "".join(o)
+
+
+def draw_small_head(i, name):
+    def d(pen):
+        p = Pen(pen.s * 0.66, pen.ox, pen.oy)
+        p.ws = pen.ws * 0.92
+        return SIDE_HEADS[i].draw(p, expr(name))
+    return d
 
 
 SK = SKIN
@@ -200,8 +224,14 @@ def hand_draw(side, lit):
     return d
 
 
+def draw_sword(pen, var):
+    from ..fx import sword
+    return sword(1)[0](pen)
+
+
 def build():
     parts = [
+        Part("sword", draw_sword, (-60, -380, 80, 130), parent="hand_r", attach=(10, 60), z=3.5),
         Part("body", draw_body, (-260, -440, 260, 270), z=0),
         Part("neck", draw_neck, (-70, -80, 70, 10), parent="body", attach=(0, -400), z=-1),
         Part("heads", draw_side_heads, (-660, -520, 680, 120), parent="neck", attach=(0, -40), z=-3),
@@ -212,5 +242,5 @@ def build():
         Part("hand_r", hand_draw(1, False), (-100, -20, 100, 170), parent="arm_r", attach_fn=R_ATT, z=3),
     ]
     pose = {"rot": {"arm_l": 14, "arm_r": -14}, "var": {"arm_l": -20, "arm_r": 20, "head": "neutral",
-                                                       "heads": "mix", "hand_l": "relaxed", "hand_r": "relaxed"}}
+                                                       "heads": "mix", "hand_l": "relaxed", "hand_r": "relaxed"}, "hide": ("sword",)}
     return Character("Ravana", parts, pose)

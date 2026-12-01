@@ -79,6 +79,23 @@ ROBE = [(-54, -420), (-96, -404), (-104, -340), (-94, -200), (-86, -60), (-96, 1
 def draw_body(pen, var):
     sd = 7000
     o = []
+    if var == "kneel":
+        # robe folded over the knees: squash everything below the waist
+        P0 = pen
+        def sq(pts):
+            return [(x, y if y < -60 else -60 + (y + 60) * 0.45) for x, y in pts]
+        robe = sq(ROBE)
+        robe = [(x * (1.25 if y > -40 else 1.0), y) for x, y in robe]
+        o.append(pen.shape(robe, CREAMS["base"], 4.0, sd + 10))
+        o.append(pen.fill([(20, -430), (140, -430), (150, 120), (30, 120)], CREAMS["dark"], sd + 11, 0.3))
+        o.append(pen.fill([(-130, 70), (130, 70), (130, 110), (-130, 110)], COBALT, sd + 12, 0.2))
+        for k in range(4):
+            o.append(pen.fine([(-60 + k * 40, -30), (-70 + k * 46, 90)], 2.2, sd + 13 + k))
+        shawl = [(-100, -400), (-60, -428), (60, -428), (100, -400), (106, -320), (80, -80), (54, -86), (64, -330), (0, -380),
+                 (-64, -330), (-54, -86), (-80, -80), (-106, -320)]
+        o.append(pen.shape(shawl, COBALT, 4.0, sd + 40))
+        o.append(pen.shape([(-90, -70), (90, -70), (88, -46), (-88, -46)], GOLD["base"], 3.6, sd + 50))
+        return "".join(o)
     for side in (-1, 1):
         shoe = [(side * 14, 324), (side * 64, 322), (side * 100, 330), (side * 118, 314), (side * 112, 344), (side * 14, 350)]
         o.append(pen.shape(shoe, COBALT, 3.8, sd + side))
