@@ -94,11 +94,14 @@ def estimate(start=0.25, speech=57.0):
     return out
 
 
+MODE = os.environ.get("ANIMY_VOICE", "captions")   # captions-only (approved) unless a recording is aligned
+
+
 def timing():
     if os.path.exists(ALIGN):
         with open(ALIGN) as f:
             return json.load(f)
-    return estimate()
+    return estimate_captions() if MODE == "captions" else estimate()
 
 
 def word_index(line, nth=0):
@@ -115,36 +118,95 @@ def find(line, token):
     raise KeyError((line, token))
 
 
-def captions(T=None):
-    """Chunk the words into 1-3 word captions; return [(t0, t1, text)]."""
-    T = T or timing()
-    WEAK = {"a", "an", "the", "of", "to", "her", "his", "and", "in", "its", "their", "is", "one", "by", "on", "it", "so", "but", "then", "them"}
-    chunks = []
+def _segment(T):
+    """Fewest <=3-word chunks per sentence, avoiding weak-word endings."""
+    WEAK = {"a", "an", "the", "of", "to", "her", "his", "and", "in", "its", "their", "is", "one", "by", "on", "it", "so", "but",
+            "then", "them"}
+    sents = []
     cur = []
     for i, x in enumerate(T):
         cur.append(i)
-        w = x["w"]
-        bare = re.sub(r"[^a-z]", "", w.lower())
-        end = w.endswith((",", ".", ":", "\"", "?", "!"))
-        nxt_line = i + 1 < len(T) and T[i + 1]["line"] != x["line"]
-        text_len = sum(len(T[j]["w"]) for j in cur)
-        if end or nxt_line:
-            chunks.append(cur)
+        if x["w"].endswith((".", "\"", "?", "!", ":")) or (i + 1 < len(T) and T[i + 1]["line"] != x["line"]):
+            sents.append(cur)
             cur = []
-        elif len(cur) == 3 or (len(cur) == 2 and text_len > 11):
-            if bare in WEAK and len(cur) > 1:
-                chunks.append(cur[:-1])
-                cur = [cur[-1]]
-            else:
-                chunks.append(cur)
-                cur = []
     if cur:
-        chunks.append(cur)
+        sents.append(cur)
+    chunks = []
+    for sent in sents:
+        n = len(sent)
+        best = [0.0] + [1e9] * n
+        prev = [0] * (n + 1)
+        for j in range(1, n + 1):
+            for k in range(max(0, j - 3), j):
+                seg = sent[k:j]
+                if sum(len(T[q]["w"]) for q in seg) > 18 and len(seg) > 1:
+                    continue
+                last = re.sub(r"[^a-z]", "", T[seg[-1]]["w"].lower())
+                c = best[k] + 1 + (0.6 if (last in WEAK and j < n) else 0) + (0.3 if len(seg) == 1 and n > 1 else 0)
+                if c < best[j]:
+                    best[j], prev[j] = c, k
+        segs = []
+        j = n
+        while j > 0:
+            segs.append(sent[prev[j]:j])
+            j = prev[j]
+        chunks += list(reversed(segs))
+    return chunks
+
+
+def estimate_captions(start=0.25, speech=57.0, floor=0.55):
+    """Captions-only pacing: the caption chunks set the clock.  Each chunk gets
+    reading time by length (never under `floor`), plus beats at sentence ends."""
+    W = words()
+    T0 = [dict(w=w, line=li) for li, w in W]
+    chunks = _segment(T0)
+    need, gaps = [], []
+    for k, c in enumerate(chunks):
+        chars = sum(len(W[i][1]) for i in c)
+        need.append(0.42 + 0.03 * chars)
+        last = W[c[-1]][1]
+        g = 0.0
+        if last.endswith((".", "\"", ":")):
+            g += 0.18
+        if k + 1 < len(chunks) and W[chunks[k + 1][0]][0] != W[c[-1]][0]:
+            g += 0.08
+            if W[chunks[k + 1][0]][0] == len(LINES) - 1:
+                g += 0.5
+        gaps.append(g)
+    budget = speech - sum(gaps)
+    k_ = budget / sum(need)
+    dur = [max(floor, n * k_) for n in need]
+    # re-normalise the non-floored chunks so the total still fits
+    over = sum(dur) - budget
+    free = [i for i, d in enumerate(dur) if d > floor]
+    tot_free = sum(dur[i] for i in free)
+    for i in free:
+        dur[i] -= over * dur[i] / tot_free
+    out = [None] * len(W)
+    t = start
+    for c, d, g in zip(chunks, dur, gaps):
+        L = sum(len(W[i][1]) + 2 for i in c)
+        acc = t
+        for i in c:
+            wd = d * (len(W[i][1]) + 2) / L
+            out[i] = dict(w=W[i][1], line=W[i][0], t0=round(acc, 3), t1=round(acc + wd * 0.92, 3))
+            acc += wd
+        t += d + g
+    return out
+
+
+def captions(T=None):
+    """Chunk the words into 1-3 word captions; return [(t0, t1, text)].
+    Chunks may run across commas (more reading time per chunk) but never
+    across a sentence end or a script line."""
+    T = T or timing()
+    WEAK = {"a", "an", "the", "of", "to", "her", "his", "and", "in", "its", "their", "is", "one", "by", "on", "it", "so", "but",
+            "then", "them"}
+    chunks = _segment(T)
     out = []
     for k, c in enumerate(chunks):
         t0 = T[c[0]]["t0"]
-        t1 = T[chunks[k + 1][0]]["t0"] if k + 1 < len(chunks) else T[c[-1]]["t1"] + 1.2
-        t1 = min(t1, T[c[-1]]["t1"] + 0.9)
+        t1 = T[chunks[k + 1][0]]["t0"] if k + 1 < len(chunks) else T[c[-1]]["t1"] + 1.6
         text = " ".join(T[j]["w"] for j in c).replace("\"", "")
         out.append((t0, t1, text))
     return out
