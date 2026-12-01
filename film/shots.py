@@ -212,7 +212,7 @@ def f04(t, d):
 
 def f05(t, d):
     # CU Sita: grief, looking down at the forest falling away; whip out.
-    cam = Cam(760, 1060, lerp(1.9, 2.1, t / d))
+    cam = Cam(770, 1010, lerp(2.5, 2.7, t / d))
     items = [Actor(SI, {"var": {"head": face(t, [(0, "grief"), (0.5, "grief")], 2), "braid": 40 * math.sin(t * 5)},
                         "rot": {"head": 8 + wobble(t, 2, 0.8), "braid": 30 + 8 * math.sin(t * 5)}},
                    760, 1560, 1.15, z=1, sy=breathe(t, 0.5, 0.02))]
@@ -367,7 +367,7 @@ def f16(t, d):
     # Ashoka garden: Sita grieving under the tree; Hanuman drops into view upside-down by his tail.
     drop = 0.4
     hy = keys(t, [(0, 600), (drop, 1300)], freq=1.8, damp=4)
-    cam = Cam(700, 1500, lerp(1.0, 1.12, t / d))
+    cam = Cam(820, 1480, lerp(1.12, 1.25, t / d))
     items = [
         Actor(SI, {"var": {"head": face(t, [(0, "grief"), (drop + 0.15, "shock"), (1.2, "fear")], 7), "arm_l": -20, "arm_r": 20},
                    "rot": {"head": keys(t, [(0, 10), (drop + 0.15, -6)])}}, 1010, 1820, 0.55, z=1, sy=breathe(t)),
@@ -427,7 +427,7 @@ def f19(t, d):
 
 def f20(t, d):
     # Throne hall: Vibhishana on his knees, begging; Ravana lolls smugly on the throne.
-    cam = Cam(lerp(640, 720, t / d), 1500, lerp(1.08, 1.2, ease(t / d)))
+    cam = Cam(lerp(540, 600, t / d), 1560, lerp(1.3, 1.42, ease(t / d)))
     beg = math.sin(t * 7)
     items = [
         Actor(RV, {"var": {"head": face(t, [(0, "smug"), (0.7, "neutral"), (1.3, "smug"), (1.9, "smug")], 11), "heads": "mix",
@@ -634,7 +634,7 @@ SHOTS = [
          "", f02, 0.62),
     Shot(3, "An old vulture attacks.", (2, "an"), "sky", "MED-WIDE", "Jatayu", "anger -> shout", "swoops in, wings spread, talons out",
          "push with the dive", "Ravana's ten heads jolt in shock", f03, 0.7),
-    Shot(4, "The king cuts off its wings.", (2, "the"), "sky", "CU", "Ravana", "anger -> shout -> smug",
+    Shot(4, "The king cuts off its wings.", (2, "the"), "sky", "MCU", "Ravana", "anger -> shout -> smug",
          "sword overhead, slashes down; feathers burst; Jatayu tumbles away", "punch-in on the hit + shake", "Jatayu falls", f04, 0.55),
     Shot(5, "She is Sita.", (3, "she"), "sky", "CU", "Sita", "grief", "looks down at the forest falling away, braid streaming",
          "slow push, zoom-whip out", "", f05, 0.45),
@@ -646,7 +646,7 @@ SHOTS = [
          "Sita points from the hut door", f07, 0.55),
     Shot(8, "The deer was a demon in disguise.", (6, "the"), "hermitage", "CU (reveal)", "deer -> demon",
          "demon smug -> grin", "deer's head pops in a puff into a grinning rakshasa", "reveal punch-in", "", f08, 0.75),
-    Shot(9, "Rama wants one thing: his wife back.", (7, "rama"), "hermitage", "CU", "Rama", "grief -> resolve -> anger",
+    Shot(9, "Rama wants one thing: his wife back.", (7, "rama"), "hermitage", "MCU", "Rama", "grief -> resolve -> anger",
          "his hand rises into frame and clenches into a fist", "slow push", "", f09, 0.62),
     Shot(10, "But the king, Ravana, has taken her to Lanka,", (8, "but"), "lanka", "WIDE (low)", "Ravana in Lanka",
          "joy/smug laughter; heads joining in", "arms flung up, belly-laugh bounce, torches flicker", "blur-whip in, crane up + push",
@@ -657,14 +657,14 @@ SHOTS = [
     Shot(12, "So Rama finds an army of monkeys.", (9, "so"), "shore", "WIDE", "the monkey army",
          "cheering joy/shock/smug", "monkeys pop up from behind the rocks one by one, waving", "settle push",
          "Rama spins round, startled then glad", f12, 0.8),
-    Shot(13, "They have her fallen jewels.", (10, "they"), "shore", "INSERT", "Sita's jewels in a monkey's fist",
-         "-", "jewels lifted up glinting; Rama's blue hand reaches in", "slow push", "", f13, 0.7),
+    Shot(13, "They have her fallen jewels.", (10, "they"), "shore", "INSERT", "Sita's jewels held high by an old monkey",
+         "monkey joy -> smug", "jewels lifted up glinting; Rama's blue hand reaches in", "slow push", "", f13, 0.7),
     Shot(14, "Their strongest, Hanuman,", (11, "their"), "shore", "MED", "Hanuman",
          "joy -> smug -> determined", "hero pose with mace, tail swinging, crouches to spring", "push",
          "two monkeys gawp, then cheer", f14, 0.4),
     Shot(15, "crosses the ocean in one leap.", (11, "crosses"), "shore", "WIDE", "Hanuman over the sea",
          "joy -> smug", "leaps in one arc across the sky toward Lanka", "pan + rise with the arc", "", f15, 0.5),
-    Shot(16, "He finds Sita in a garden", (12, "he"), "garden", "WIDE", "Sita under the Ashoka tree; Hanuman",
+    Shot(16, "He finds Sita in a garden", (12, "he"), "garden", "MED-WIDE", "Sita under the Ashoka tree; Hanuman",
          "Sita grief -> shock", "Hanuman drops upside-down by his tail from the branches", "blur-whip in, slow push",
          "Sita startles", f16, 0.7, whip_in=True),
     Shot(17, "and shows her Rama's ring.", (12, "and"), "garden", "CLOSE 2-SHOT", "the ring between them",
@@ -675,7 +675,7 @@ SHOTS = [
     Shot(19, "He uses it to burn their city.", (14, "he"), "lanka", "WIDE", "Hanuman over burning Lanka",
          "joy", "bounds across the rooftops trailing flames; smoke columns rise", "pan + shake",
          "guards flee in fear", f19, 0.5),
-    Shot(20, "Back home, Ravana's brother begs him: give her back.", (15, "back"), "hall", "WIDE", "Vibhishana and Ravana",
+    Shot(20, "Back home, Ravana's brother begs him: give her back.", (15, "back"), "hall", "MED 2-SHOT", "Vibhishana and Ravana",
          "Vibhishana grief -> fear; Ravana smug", "Vibhishana on his knees, hands raised, pleading; Ravana lolls",
          "blur-whip in, drift + push through the window shaft", "Ravana's ten heads smirk", f20, 0.55, whip_in=True),
     Shot(21, "Ravana throws him out.", (16, "ravana"), "hall", "MED", "Ravana",
@@ -687,7 +687,7 @@ SHOTS = [
     Shot(23, "The monkeys build a bridge across the sea, stone by stone.", (18, "the"), "bridge", "WIDE -> punch-in", "monkey chain",
          "joy/effort", "stones passed hand to hand; a stone drops with a splash", "blur-whip in, crane + reveal punch-in",
          "", f23, 0.8, whip_in=True),
-    Shot(24, "The war begins.", (19, "the"), "lanka", "WIDE", "the two armies", "anger", "monkeys and demons charge, dust boils",
+    Shot(24, "The war begins.", (19, "the"), "lanka", "MED (crowd)", "the two armies", "anger", "monkeys and demons charge, dust boils",
          "blur-whip in, push + shake", "", f24, 0.6, whip_in=True),
     Shot(25, "Rama cuts off one of Ravana's heads.", (20, "rama"), "lanka", "OVER-SHOULDER", "Rama -> Ravana",
          "Rama resolve -> anger; Ravana smug -> shock", "arrow flies; a side head pops off in a puff and tumbles",
