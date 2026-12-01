@@ -102,8 +102,9 @@ def main():
         paths = dict(zip(order, ex.map(render_shot, [(i, BUILD, not a.nocaps) for i in order])))
     lst = os.path.join(BUILD, "concat.txt")
     with open(lst, "w") as f:
-        for i in sorted(idx):
-            f.write(f"file '{os.path.abspath(paths[i])}'\n")
+        for i in range(len(S)):
+            pth = paths.get(i, os.path.join(BUILD, f"shot_{S[i].n:02d}.mp4"))
+            f.write(f"file '{os.path.abspath(pth)}'\n")
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     silent = a.out.replace(".mp4", "_video.mp4")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", silent], check=True)

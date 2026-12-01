@@ -166,7 +166,7 @@ def f02(t, d):
                                 rot=200 * k * (1 if i % 2 else -1), z=3))
         items.append(S(fx.puff(21, min(1, k * 2), 40, "#fff0b0"), 760, 1300, 1.0, z=2.5, alpha=0.8))
     else:
-        items.append(jewels(700, 1060 + 6 * math.sin(t * 30), 0.8, z=3))
+        items.append(jewels(760, 1290 + 6 * math.sin(t * 30), 0.8, z=3))
     return Scene("sky", cam, items, defocus=5.0)
 
 
@@ -327,8 +327,8 @@ def f13(t, d):
     # Insert: a fat old monkey holds Sita's jewels up high; Rama's blue hand reaches in.
     cam = Cam(720, 1250, lerp(1.0, 1.12, t / d))
     lift = ease_out(t / 0.5)
-    items = [monkey(1, face(t, [(0, "joy"), (0.6, "smug")], 21), 1.0, 520, 2650 - 120 * lift, 2.1, z=1),
-             jewels(700, 1150 - 120 * lift + 6 * math.sin(t * 5), 3.6, rot=wobble(t, 4, 1), z=2),
+    items = [monkey(1, face(t, [(0, "joy"), (0.6, "smug")], 21), 1.0, 520, 2400 - 120 * lift, 2.1, z=1),
+             jewels(700, 930 - 120 * lift + 6 * math.sin(t * 5), 3.6, rot=wobble(t, 4, 1), z=2),
              prop("ramahand", lambda pen: rama_hand(1, True)(pen, "open"), (-80, -30, 80, 130), lerp(1060, 960, ease(t / d)),
                   lerp(420, 700, ease_out(t / d)), 4.0, rot=150, z=3)]
     items.append(S(fx.puff(131, (t * 0.8) % 1, 50, "#fff0b0"), 720, 1060, 1.0, z=2.5, alpha=0.6))
@@ -383,10 +383,10 @@ def f17(t, d):
     cam = Cam(720, 1100, lerp(1.5, 1.62, t / d))
     items = [
         Actor(SI, {"var": {"head": face(t, [(0, "shock"), (0.6, "joy"), (1.1, "joy")], 8)},
-                   "rot": {"head": keys(t, [(0, -4), (0.6, 6)])}}, 900, 1600, 0.95, z=1, sy=breathe(t)),
+                   "rot": {"head": keys(t, [(0, -4), (0.6, 6)])}}, 900, 1490, 0.95, z=1, sy=breathe(t)),
         Actor(HA, {"var": {"head": face(t, [(0, "joy"), (0.7, "smug")], 9), "arm_l": -100, "hand_l": "fist"},
-                   "rot": {"arm_l": 50}, "hide": ("mace",)}, 420, 1700, 0.85, z=2, sy=breathe(t)),
-        ring(640, 1020 + 6 * math.sin(t * 4), 2.6, z=3),
+                   "rot": {"arm_l": 50}, "hide": ("mace",)}, 420, 1590, 0.85, z=2, sy=breathe(t)),
+        ring(640, 910 + 6 * math.sin(t * 4), 2.6, z=3),
         S(fx.puff(171, (t * 1.2) % 1, 30, "#fff0b0"), 640, 960, 1.0, z=2.9, alpha=0.5),
     ]
     return Scene("garden", cam, items, defocus=6.0)
@@ -561,9 +561,9 @@ def f27(t, d):
     cam = Cam(720, 1080, lerp(1.6, 1.75, t / d))
     items = [
         Actor(VI, {"var": {"head": face(t, [(0, "whisper"), (0.6, "fear"), (1.0, "whisper")], 14), "arm_l": -120, "hand_l": "open"},
-                   "rot": {"arm_l": 140, "head": 14}}, 450, 1720, 0.95, rot=10, z=1),
+                   "rot": {"arm_l": 140, "head": 14}}, 450, 1570, 0.95, rot=10, z=1),
         Actor(RA, {"var": {"head": face(t, [(0, "neutral"), (0.7, "resolve")], 15)}, "rot": {"head": -6}, "hide": ("bow",)},
-              930, 1700, 0.95, z=2, flip=True, sy=breathe(t)),
+              930, 1550, 0.95, z=2, flip=True, sy=breathe(t)),
     ]
     return Scene("lanka", cam, items, defocus=7.0)
 
@@ -585,12 +585,12 @@ def f29(t, d):
     items = [Actor(RA, {"var": {"head": step(t, [(0, "resolve"), (rel - 0.3, "anger"), (rel, "shout")]), "arm_l": 0, "arm_r": 150,
                                 "hand_r": "fist" if t < rel else "spread"},
                         "rot": {"arm_l": 90, "arm_r": keys(t, [(0, 80), (rel, 40)]), "bow": -90}},
-                   720, 1760, 1.0, z=1)]
+                   720, 1640, 1.0, z=1)]
     if t < rel:
-        items.append(arrow(830, 1170, 0.9, rot=0, z=2, glow=True))
+        items.append(arrow(830, 1310, 0.9, rot=0, z=2, glow=True))
     else:
-        items.append(arrow(830 + 3000 * (t - rel), 1170, 0.9, z=2, glow=True))
-        items.append(S(fx.speedlines(291, 0, 12, 500), 1100, 1170, 1.0, z=2.5))
+        items.append(arrow(830 + 3000 * (t - rel), 1310, 0.9, z=2, glow=True))
+        items.append(S(fx.speedlines(291, 0, 12, 500), 1100, 1310, 1.0, z=2.5))
     return Scene("lanka", cam, items, defocus=6.0, flash=0.7 if 0 <= t - rel < 0.05 else 0)
 
 
@@ -614,7 +614,7 @@ def f30(t, d):
 def f31(t, d):
     # Final: the beaten king slumps in the dust; his ten heads still argue - every one its own opinion.
     u = t / d
-    cam = Cam(lerp(420, 1020, ease(u)), 1180, lerp(1.45, 1.3, ease(u)))
+    cam = Cam(lerp(480, 960, ease(u)), 1520, lerp(1.4, 1.28, ease(u)))
     mix = step(t, [(0, "mix"), (1.6, "mix")])
     items = [Actor(RV, {"var": {"head": face(t, [(0, "anger"), (0.5, "smug"), (1.1, "shout"), (1.7, "sleep"), (2.4, "smug")], 16),
                                 "heads": mix, "arm_l": -60, "arm_r": 60}, "rot": {"arm_l": 20, "arm_r": -20, "head": 8 * math.sin(t * 2)}},
