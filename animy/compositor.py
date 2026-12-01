@@ -27,6 +27,20 @@ SET_RES = 1.5
 _mem = {}
 
 
+def _code_version():
+    import glob
+    h = hashlib.sha1()
+    base = os.path.dirname(__file__)
+    for f in sorted(glob.glob(os.path.join(base, "*.py")) + glob.glob(os.path.join(base, "cast", "*.py"))):
+        if f.endswith(("compositor.py", "post.py", "anim.py")):
+            continue
+        h.update(open(f, "rb").read())
+    return h.hexdigest()[:10]
+
+
+CODE_V = _code_version()
+
+
 def bucket(e):
     for b in BUCKETS:
         if b >= e * 0.97:
@@ -37,13 +51,19 @@ def bucket(e):
 def _cached(key, make):
     if key in _mem:
         return _mem[key]
-    h = hashlib.sha1(key.encode()).hexdigest()
+    h = hashlib.sha1((key + "|" + CODE_V).encode()).hexdigest()
     path = os.path.join(CACHE, "k_" + h + ".png")
+    im = None
     if os.path.exists(path):
-        im = Image.open(path).convert("RGBA")
-    else:
+        try:
+            im = Image.open(path).convert("RGBA")
+        except Exception:
+            im = None
+    if im is None:
         im = make()
-        im.save(path)
+        tmp = f"{path}.{os.getpid()}.tmp.png"
+        im.save(tmp)
+        os.replace(tmp, path)
     _mem[key] = im
     if len(_mem) > 900:
         for k in list(_mem)[:300]:
@@ -53,8 +73,10 @@ def _cached(key, make):
 
 def render_local(draw, box, sb, key):
     """draw(pen) -> svg in local units; box in local units.  Returns (img, pivot_px, res)."""
-    res = 2.0 * sb
     x0, y0, x1, y1 = box
+    while max(x1 - x0, y1 - y0) * 2.0 * sb > 6400 and sb > BUCKETS[0]:
+        sb = BUCKETS[max(0, BUCKETS.index(sb) - 1)]
+    res = 2.0 * sb
     w = int(math.ceil((x1 - x0) * res + 2 * PAD))
     h = int(math.ceil((y1 - y0) * res + 2 * PAD))
     px, py = PAD - x0 * res, PAD - y0 * res

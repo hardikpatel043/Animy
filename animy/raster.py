@@ -14,10 +14,15 @@ def rasterize(svg, zoom=1.0, cache=True):
     key = hashlib.sha1((svg + f"|{zoom}").encode()).hexdigest()
     path = os.path.join(CACHE, key + ".png")
     if cache and os.path.exists(path):
-        return Image.open(path).convert("RGBA")
+        try:
+            return Image.open(path).convert("RGBA")
+        except Exception:
+            pass
     p = subprocess.run(["rsvg-convert", "-z", str(zoom), "-f", "png"], input=svg.encode(),
                        capture_output=True, check=True)
     im = Image.open(io.BytesIO(p.stdout)).convert("RGBA")
     if cache:
-        im.save(path)
+        tmp = f"{path}.{os.getpid()}.tmp.png"
+        im.save(tmp)
+        os.replace(tmp, path)
     return im

@@ -266,7 +266,7 @@ def set_shore(t=0.0):
     return dict(sky=sky, back=back, mid=mid, fore=fore)
 
 
-def set_lanka(t=0.0, burning=False):
+def set_lanka(t=0.0, burning=False, parapet=True):
     p = Pen(1.0)
     sky = flat(0, 0, SW, SH, NIGHT["sky"]) + p.fill(rect(-20, 1100, SW + 20, SH + 20), NIGHT["sky_low"], 1)
     sky += stars(p, 70, 2)
@@ -286,6 +286,18 @@ def set_lanka(t=0.0, burning=False):
     mid += p.fill(rect(-20, 2080, SW + 20, SH + 20), "#3a3f92", 400)
     mid += tx.masonry(0, 2090, SW, SH, 40, 401, w=2.4, red=False)
     fore = ""
+    if not parapet:
+        # open battleground: trampled earth in front of the walls
+        mid += p.fill(D([(-20, 2020), (SW + 20, 1990), (SW + 20, SH + 20), (-20, SH + 20)]), "#7a5a6a", 450)
+        mid += p.fill(D([(700, 2000), (SW + 20, 1990), (SW + 20, SH + 20), (1000, SH + 20)]), "#4a3f7a", 451, opacity=0.6)
+        mid += tx.dots_in(p.p(D([(0, 2040), (SW, 2010), (SW, SH), (0, SH)])), 140, 452, rad=1.8)
+        mid += p.stroke([(-20, 2020), (SW / 2, 2004), (SW + 20, 1990)], 4.0, 453)
+        if burning:
+            from .cast.extras import flame
+            r = rng(600)
+            for k in range(10):
+                fore += flame(p, r.uniform(0, SW), r.uniform(1300, 1900), r.uniform(60, 120), 600 + k, t)
+        return dict(sky=sky, back=back, mid=mid, fore=fore)
     # parapet wall with merlons across the foreground
     par = D([(-20, 2400), (-20, 2190)], 40, closed=False)
     for k in range(9):
@@ -390,8 +402,8 @@ def set_bridge(t=0.0):
         sc = 1.25 * (1 - tt) + 0.12
         mid += X.stone(Pen(sc, x - 120 * sc, y), 100 + k, 120, 60) + X.stone(Pen(sc, x + 130 * sc, y + 10 * sc), 200 + k, 110, 56)
     fore = ""
-    for k in range(3):
-        fx = 120 + k * 600
+    for k in range(2):
+        fx = 90 + k * 1180
         fore += p.shape(D([(fx - 8, 2400), (fx + 8, 2400), (fx + 8, 1300), (fx - 8, 1300)], 40), BARK["base"], 3.4, 300 + k)
         wv = 26 * math.sin(t * 4 + k)
         fl = D([(fx + 8, 1700), (fx + 240, 1700 + wv)], 30, closed=False) + [(fx + 190, 1760 + wv * 0.6)] + \
